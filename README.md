@@ -39,21 +39,22 @@ isNumber(new Number(5), { allowBoxed: true });    // true
 
 // Convenience functions
 isNumberStrict(5);        // true - only primitive finite numbers
-isNumberLoose('5');       // true - allows boxed and coercible values
+isNumberLoose('5');       // true - also allows boxed numbers and decimal strings
 ```
 
 ## API
 
-### `isNumber(value: unknown, options?: Options): boolean`
+### `isNumber(value: unknown, options?: Options | null): boolean`
 
-The main function that checks if a value is a finite number.
+Returns `true` when `value` is a **finite** number. By default only primitive numbers qualify;
+the options widen what is accepted. Omitting `options` (or passing `null`) means "no options".
 
 #### Options
 
 ```typescript
 interface Options {
-  allowBoxed?: boolean;     // Allow boxed numbers like new Number(5) (default: false)
-  allowCoercion?: boolean;  // Allow numeric strings like '5', '3.14' (default: false)
+  allowBoxed?: boolean;     // Also accept boxed numbers like new Number(5) (default: false)
+  allowCoercion?: boolean;  // Also accept decimal numeric strings like '5', '3.14' (default: false)
 }
 ```
 
@@ -63,7 +64,49 @@ Equivalent to `isNumber(value)` with no options. Only accepts primitive finite n
 
 ### `isNumberLoose(value: unknown): boolean`
 
-Equivalent to `isNumber(value, { allowBoxed: true, allowCoercion: true })`. Accepts all reasonable number representations.
+Equivalent to `isNumber(value, { allowBoxed: true, allowCoercion: true })`.
+
+All three functions return a plain `boolean`; they are not TypeScript type guards (a `false`
+result does not mean "not a number" — `NaN` is a number), so they never narrow `value`.
+
+## Exact semantics
+
+| Input | default / `isNumberStrict` | `allowBoxed` | `allowCoercion` |
+|-------|:-------:|:-------:|:-------:|
+| finite primitive number (`0`, `-0`, `3.14`, `Number.MIN_VALUE`, `Number.MAX_VALUE`, unsafe integers) | ✅ | ✅ | ✅ |
+| `NaN`, `Infinity`, `-Infinity` | ❌ | ❌ | ❌ |
+| boxed number with a finite value (`new Number(5)`, `Object(5)`, subclasses, other realms/iframes) | ❌ | ✅ | ❌ |
+| boxed `NaN` / `Infinity` | ❌ | ❌ | ❌ |
+| decimal string (see below) | ❌ | ❌ | ✅ |
+| any other string | ❌ | ❌ | ❌ |
+| everything else: `BigInt` (`5n`), booleans, `null`, `undefined`, arrays (`[1]`, `['1']`), plain objects (even with `valueOf`/`toString`/`Symbol.toPrimitive`), `Date`, `new String('5')`, symbols, functions | ❌ | ❌ | ❌ |
+
+`isNumberLoose` accepts the union of the `allowBoxed` and `allowCoercion` columns.
+
+**Boxed numbers** are identified by their internal number slot, not by `instanceof` or
+`valueOf`: a `Number` object from another realm (iframe, `vm`) is accepted, look-alikes such as
+`Object.create(Number.prototype)` or `{ [Symbol.toStringTag]: 'Number' }` are rejected, and a
+user-defined `valueOf` on a boxed number is never called. The internal value is what gets checked.
+
+**Decimal strings** (with `allowCoercion`): after removing leading and trailing whitespace (the
+same characters as `String.prototype.trim`), the string must be an optionally signed ASCII
+decimal literal — digits with an optional fraction and an optional exponent — whose value is finite:
+
+```text
+[whitespace] [+|-] ( digits [ . [digits] ] | . digits ) [ (e|E) [+|-] digits ] [whitespace]
+```
+
+| Accepted | Rejected |
+|----------|----------|
+| `'42'`, `'-0'`, `'+1'`, `'007'` | `''`, `'   '`, `'\n'`, `'-'`, `'.'`, `'1e'` |
+| `'3.14'`, `'.5'`, `'5.'`, `'-.5'` | `'0x1F'`, `'0b101'`, `'0o7'` (non-decimal literals) |
+| `'1e3'`, `'1E-3'`, `'.5e1'` | `'1_000'`, `'1,000'`, `'1 000'`, `'5px'`, `'1n'` |
+| `' 1 '`, `'\t10\n'`, `' 5'` (trimmed) | `'NaN'`, `'Infinity'`, `'-Infinity'` |
+| `'1e308'` | `'1e309'` (overflows to `Infinity`) |
+| | `'١٢٣'`, `'１２'` (non-ASCII digits) |
+
+The check does not round-trip or range-check: `'9007199254740993'` is accepted even though
+`Number('9007199254740993')` is `9007199254740992`.
 
 ## Examples
 
@@ -88,6 +131,7 @@ isNumber(null);           // false
 isNumber(undefined);      // false
 isNumber({});             // false
 isNumber([]);             // false
+isNumber(5n);             // false
 ```
 
 ### With Coercion
@@ -101,8 +145,10 @@ isNumber('1e10', options);    // true
 isNumber(' 5 ', options);     // true (trimmed)
 isNumber('', options);        // false
 isNumber('abc', options);     // false
+isNumber('0x1F', options);    // false (only decimal strings)
 isNumber('NaN', options);     // false
 isNumber('Infinity', options); // false
+isNumber(['5'], options);     // false (arrays are never coerced)
 ```
 
 ### With Boxed Numbers
@@ -118,40 +164,26 @@ isNumber(new Number(Infinity), options); // false
 
 ## Comparison with Other Libraries
 
-| Feature | @oxog/isnumber | lodash.isNumber | is-number |
-|---------|----------------|-----------------|-----------|
-| Zero dependencies | ✅ | ❌ | ✅ |
-| TypeScript support | ✅ | ✅ | ❌ |
-| Strict by default | ✅ | ❌ | ❌ |
-| Configurable | ✅ | ❌ | ❌ |
-| Tree-shakeable | ✅ | ❌ | ✅ |
-| Size (minified) | ~300B | ~1KB | ~400B |
+| Input | `isNumber` | `isNumberLoose` | lodash.isnumber 3.0.3 | is-number 7.0.0 |
+|-------|:---:|:---:|:---:|:---:|
+| `5` | true | true | true | true |
+| `NaN` | false | false | **true** | false |
+| `Infinity` | false | false | **true** | false |
+| `'5'` | false | true | false | true |
+| `'0x1F'` | false | false | false | **true** |
+| `new Number(5)` | false | true | true | false |
 
-### Behavioral Differences
-
-```typescript
-// @oxog/isnumber (strict by default)
-isNumber('5');            // false
-isNumber(new Number(5));  // false
-
-// lodash.isNumber
-_.isNumber('5');          // false
-_.isNumber(new Number(5)); // true
-
-// is-number (npm)
-isNumber('5');            // true
-isNumber(new Number(5));  // false
-```
+All three have no runtime dependencies. `@oxog/isnumber` ships its own TypeScript declarations
+(ESM and CommonJS) and is about 0.8 kB minified (under 0.5 kB gzipped).
 
 ## Performance
 
-Based on our benchmarks, `@oxog/isnumber` performs comparably or better than popular alternatives:
+Every check is a handful of primitive operations; there is no measurable advantage or
+disadvantage compared with the libraries above. On Node.js 24, `isNumber`/`isNumberStrict`
+run in the same few-nanoseconds-per-call range as lodash.isnumber, and string coercion runs at
+about the same speed as is-number (both are dominated by the `Number()` conversion).
 
-- **Primitive numbers**: ~2-3x faster than lodash
-- **String validation**: On par with is-number
-- **Overall**: 10-20% faster in mixed scenarios
-
-Run benchmarks locally:
+Run the benchmark locally (it compares against inlined copies of those libraries' logic):
 
 ```bash
 npm run benchmark
@@ -159,7 +191,7 @@ npm run benchmark
 
 ## TypeScript
 
-Full TypeScript support with strict typing:
+Type declarations are included for both `import` and `require` consumers:
 
 ```typescript
 import { isNumber, type Options } from '@oxog/isnumber';
@@ -171,7 +203,8 @@ const options: Options = {
 
 function processValue(value: unknown): number | null {
   if (isNumber(value, options)) {
-    // TypeScript knows value is number-like
+    // `value` is still `unknown` here (isNumber returns boolean, not a type guard);
+    // Number() converts the accepted number, boxed number or numeric string.
     return Number(value);
   }
   return null;
@@ -222,7 +255,9 @@ function validateConfig(config: Record<string, unknown>) {
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guide](https://github.com/ersinkoc/isnumber/blob/main/CONTRIBUTING.md) for details.
+We welcome contributions! Please open an issue or pull request on [GitHub](https://github.com/ersinkoc/IsNumber).
+
+Before submitting, run `npm run check` (lint, typecheck, tests with coverage).
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)

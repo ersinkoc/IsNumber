@@ -7,30 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- **[BUG-001]** Fixed inconsistent numeric literal string coercion behavior
-  - Now correctly blocks octal (`0o`/`0O`) and binary (`0b`/`0B`) strings when `allowCoercion: true`
-  - Previously only blocked hexadecimal (`0x`/`0X`) strings
-  - Prevents validation bypasses in security-sensitive contexts
-  - See `BUG_ANALYSIS.md` for details
+## [1.1.0] - 2026-11-30
 
-### Added
-- Comprehensive test coverage for octal and binary string literals
-  - Added 14 new test cases covering all numeric literal edge cases
-  - Enhanced test suite with whitespace and sign prefix variations
-  - Tests now cover: hexadecimal, octal, binary with all case variations
+This release includes the previously unreleased octal/binary fix that was listed under
+"Unreleased" and never published.
+
+### Fixed
+- `allowCoercion` now rejects hexadecimal (`'0x1F'`), binary (`'0b101'`) and octal (`'0o7'`)
+  strings. The published 1.0.2 build still accepted all three (despite the 1.0.2 entry below),
+  because `Number()` parses them; only decimal strings are accepted now.
+- `allowBoxed` no longer throws a `TypeError` for objects that inherit from `Number.prototype`
+  without being numbers (e.g. `Object.create(Number.prototype)`, or a `Proxy` around a
+  `Number`); they are rejected.
+- `allowBoxed` no longer accepts look-alike objects such as
+  `Object.assign(Object.create(Number.prototype), { valueOf: () => 5 })`.
+- `allowBoxed` now accepts `Number` objects created in another realm (iframes, `vm` contexts),
+  which `instanceof Number` missed.
+- `allowBoxed` checks a boxed number's internal value and no longer calls a user-defined
+  `valueOf`, so `new Number(5)` with an overridden `valueOf` is judged as `5`.
+- `isNumber(value, null)` no longer throws; `null` is treated like "no options". Non-object
+  second arguments (e.g. the index when passed directly to `Array#filter`) are ignored.
+- TypeScript users with `"module": "node16"` (or TypeScript < 5.8 with `nodenext`) can now
+  `require` the package: CommonJS consumers get `dist/index.d.cts` instead of an ES-module
+  declaration file that failed with TS1471.
 
 ### Changed
-- Improved `build:cjs` script robustness with file existence checking
-- Updated development dependencies for security:
-  - `vitest`: 1.x → 4.0.10
-  - `@vitest/coverage-v8`: 1.x → 4.0.10
-  - Resolved 2 moderate severity CVEs (GHSA-67mh-4wv8-2f99, GHSA-g4jq-h2w9-997c)
-
-### Security
-- **Zero vulnerabilities** (down from 2 moderate severity CVEs)
-- Fixed esbuild vulnerability (CVSS 5.3)
-- Fixed multiple vite path traversal vulnerabilities
+- `Options` properties accept `undefined` explicitly (works with `exactOptionalPropertyTypes`),
+  and the `options` parameter accepts `null`.
+- README documents the exact accepted inputs (strings, boxed numbers, arrays, BigInt, objects)
+  in tables that are now verified by the test suite. Removed performance and size claims that
+  benchmarks did not support (the package is about 0.8 kB minified, not ~300 B, and performs on
+  par with lodash.isnumber and is-number rather than 2-3x faster).
+- Package exports declare per-condition types (`import` → `index.d.ts`, `require` →
+  `index.d.cts`), add `./package.json`, mark the package side-effect free, and ship only `dist`
+  (no `src` or source maps).
 
 ## [1.0.2] - 2024-XX-XX
 
@@ -45,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zero runtime dependencies
 - Three API variants: `isNumber()`, `isNumberStrict()`, `isNumberLoose()`
 
-[Unreleased]: https://github.com/ersinkoc/isnumber/compare/v1.0.2...HEAD
-[1.0.2]: https://github.com/ersinkoc/isnumber/releases/tag/v1.0.2
-[1.0.1]: https://github.com/ersinkoc/isnumber/releases/tag/v1.0.1
+[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ersinkoc/IsNumber/compare/v1.0.2...v1.1.0
+[1.0.2]: https://github.com/ersinkoc/IsNumber/releases/tag/v1.0.2
+[1.0.1]: https://github.com/ersinkoc/IsNumber/releases/tag/v1.0.1

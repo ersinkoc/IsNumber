@@ -1,108 +1,61 @@
 import { Bench } from 'tinybench';
-import { isNumber, isNumberStrict, isNumberLoose } from '../src/index';
+import { isNumber, isNumberLoose, isNumberStrict } from '../src/index';
 
-// Mock implementations of popular libraries for comparison
-const isNumberLodash = (value: unknown): boolean => {
-  return typeof value === 'number' && value === value && value !== Infinity && value !== -Infinity;
-};
+// Inlined copies of the comparison libraries' logic, so the benchmark needs no extra dependencies.
+// lodash.isnumber@3.0.3: also returns true for NaN, Infinity and boxed numbers.
+const objectToString = Object.prototype.toString;
+const lodashIsNumber = (value: unknown): boolean =>
+  typeof value === 'number' ||
+  (!!value && typeof value === 'object' && objectToString.call(value) === '[object Number]');
 
+// is-number@7.0.0: accepts finite numbers and numeric strings (including '0x1F').
 const isNumberNpm = (value: unknown): boolean => {
   if (typeof value === 'number') {
     return value - value === 0;
   }
   if (typeof value === 'string' && value.trim() !== '') {
-    return Number.isFinite ? Number.isFinite(+value) : isFinite(+value);
+    return Number.isFinite(+value);
   }
   return false;
 };
 
-// Test data
-const testCases = [
-  { name: 'primitive number', value: 42 },
-  { name: 'zero', value: 0 },
-  { name: 'negative number', value: -3.14 },
-  { name: 'string number', value: '123' },
-  { name: 'string float', value: '3.14' },
-  { name: 'string scientific', value: '1e10' },
-  { name: 'empty string', value: '' },
-  { name: 'non-numeric string', value: 'abc' },
-  { name: 'NaN', value: NaN },
-  { name: 'Infinity', value: Infinity },
-  { name: 'boxed number', value: new Number(5) },
-  { name: 'boolean true', value: true },
-  { name: 'boolean false', value: false },
-  { name: 'null', value: null },
-  { name: 'undefined', value: undefined },
-  { name: 'empty object', value: {} },
-  { name: 'empty array', value: [] },
-  { name: 'array with number', value: [1] },
-];
+const groups: Record<string, unknown[]> = {
+  numbers: [42, 0, -3.14, 1e10, NaN, Infinity],
+  strings: ['123', '3.14', '1e10', '', 'abc', ' 5 '],
+  mixed: [42, 0, -3.14, '123', '3.14', '1e10', '', 'abc', NaN, Infinity, new Number(5), true, null, undefined, {}, [], [1]],
+};
 
-async function runBenchmarks() {
-  console.log('Running benchmarks...\n');
+const coercion = { allowCoercion: true };
 
-  for (const testCase of testCases) {
-    const bench = new Bench({ time: 1000 });
-
-    bench
-      .add('@oxog/isNumber (strict)', () => {
-        isNumberStrict(testCase.value);
-      })
-      .add('@oxog/isNumber (default)', () => {
-        isNumber(testCase.value);
-      })
-      .add('@oxog/isNumber (loose)', () => {
-        isNumberLoose(testCase.value);
-      })
-      .add('lodash.isNumber', () => {
-        isNumberLodash(testCase.value);
-      })
-      .add('is-number (npm)', () => {
-        isNumberNpm(testCase.value);
+async function runBenchmarks(): Promise<void> {
+  for (const [name, values] of Object.entries(groups)) {
+    const bench = new Bench({ time: 500 });
+    let sink = 0;
+    const add = (label: string, fn: (value: unknown) => boolean): void => {
+      bench.add(label, () => {
+        for (const value of values) sink += fn(value) ? 1 : 0;
       });
+    };
+
+    add('@oxog/isnumber isNumberStrict', isNumberStrict);
+    add('@oxog/isnumber isNumber', value => isNumber(value));
+    add('@oxog/isnumber isNumber (coercion)', value => isNumber(value, coercion));
+    add('@oxog/isnumber isNumberLoose', isNumberLoose);
+    add('lodash.isnumber (inlined)', lodashIsNumber);
+    add('is-number (inlined)', isNumberNpm);
 
     await bench.run();
 
-    console.log(`Test case: ${testCase.name}`);
-    console.log(`Value: ${JSON.stringify(testCase.value)}`);
-    console.log('Results:');
-    
-    const results = bench.table();
-    results.forEach(result => {
-      console.log(`  ${result.name}: ${result.ops}/s (±${result.rme.toFixed(2)}%)`);
-    });
-    
-    console.log('');
+    console.log(`\n${name} (${values.length} values per operation)`);
+    for (const task of bench.tasks) {
+      const hz = task.result?.hz ?? 0;
+      console.log(`  ${task.name.padEnd(38)} ${Math.round(hz).toLocaleString('en-US').padStart(14)} ops/s`);
+    }
+    if (sink < 0) console.log(sink);
   }
-
-  // Overall benchmark with mixed data
-  console.log('Overall benchmark (mixed data):');
-  const overallBench = new Bench({ time: 2000 });
-
-  overallBench
-    .add('@oxog/isNumber (strict)', () => {
-      testCases.forEach(tc => isNumberStrict(tc.value));
-    })
-    .add('@oxog/isNumber (default)', () => {
-      testCases.forEach(tc => isNumber(tc.value));
-    })
-    .add('@oxog/isNumber (loose)', () => {
-      testCases.forEach(tc => isNumberLoose(tc.value));
-    })
-    .add('lodash.isNumber', () => {
-      testCases.forEach(tc => isNumberLodash(tc.value));
-    })
-    .add('is-number (npm)', () => {
-      testCases.forEach(tc => isNumberNpm(tc.value));
-    });
-
-  await overallBench.run();
-  
-  console.log('\nOverall Results:');
-  const overallResults = overallBench.table();
-  overallResults.forEach(result => {
-    console.log(`  ${result.name}: ${result.ops}/s (±${result.rme.toFixed(2)}%)`);
-  });
 }
 
-runBenchmarks().catch(console.error);
+runBenchmarks().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

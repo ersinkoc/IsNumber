@@ -1,6 +1,6 @@
 {
   "name": "@oxog/isnumber",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A strict, fast, zero-dependency utility for checking JavaScript numbers",
   "keywords": [
     "number",
@@ -14,52 +14,58 @@
     "finite",
     "numeric"
   ],
-  "homepage": "https://github.com/ersinkoc/isnumber#readme",
+  "homepage": "https://github.com/ersinkoc/IsNumber#readme",
   "bugs": {
-    "url": "https://github.com/ersinkoc/isnumber/issues"
+    "url": "https://github.com/ersinkoc/IsNumber/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ersinkoc/isnumber.git"
+    "url": "git+https://github.com/ersinkoc/IsNumber.git"
   },
   "license": "MIT",
   "author": "Ersin Koc",
   "type": "module",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs",
-      "types": "./dist/index.d.ts"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "scripts": {
-    "build": "npm run clean && npm run build:types && npm run build:cjs && npm run build:esm",
-    "build:cjs": "tsc --module commonjs --outDir dist --target es2015 && node -e \"const fs = require('fs'); const src = 'dist/index.js'; const dest = 'dist/index.cjs'; if (fs.existsSync(src)) { fs.renameSync(src, dest); } else { console.error('Error: ' + src + ' not found'); process.exit(1); }\"",
-    "build:esm": "tsc --module esnext --outDir dist --target es2015",
-    "build:types": "tsc --declaration --emitDeclarationOnly --outDir dist",
-    "clean": "node -e \"const fs = require('fs'); try { fs.rmSync('dist', { recursive: true, force: true }); } catch {}\"",
+    "build": "node scripts/build.mjs",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
+    "test:package": "node scripts/check-package.mjs",
+    "lint": "eslint src tests benchmark --max-warnings=0",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "benchmark": "tsx benchmark/index.ts",
-    "lint": "tsc --noEmit",
-    "validate-fixes": "npm run build && node scripts/validate-fixes.cjs",
-    "prepublishOnly": "npm run lint && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test:coverage",
+    "prepublishOnly": "npm run check && npm run build && npm run test:package"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/node": "^20.0.0",
-    "@vitest/coverage-v8": "^4.0.10",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^9.39.5",
     "tinybench": "^2.5.1",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
-    "vitest": "^4.0.10"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=14"
@@ -67,5 +73,6 @@
   "packageManager": "npm@10.0.0",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "sideEffects": false
 }
