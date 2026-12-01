@@ -5,6 +5,7 @@ import { isNumber, isNumberLoose, isNumberStrict } from '../src/index';
 // Keeps the README's documented results in sync with the implementation.
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const evaluate = (source: string, options?: string): unknown =>
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates the README's code examples
   new Function('isNumber', 'isNumberStrict', 'isNumberLoose', `const options = ${options ?? 'undefined'}; return ${source};`)(
     isNumber,
     isNumberStrict,

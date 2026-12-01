@@ -23,7 +23,9 @@ const LOOSE: Options = { allowBoxed: true, allowCoercion: true };
 // are already NaN for Number(), so no sign is needed here.
 const NON_DECIMAL_PREFIX = /^\s*0[xXoObB]/;
 
+// eslint-disable-next-line @typescript-eslint/unbound-method -- intrinsic captured once and always invoked with .call()
 const numberValueOf = Number.prototype.valueOf;
+// eslint-disable-next-line @typescript-eslint/unbound-method -- intrinsic captured once and always invoked with .call()
 const objectToString = Object.prototype.toString;
 
 function isDecimalString(value: string): boolean {

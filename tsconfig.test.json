@@ -1,11 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": true,
-    "rootDir": ".",
-    "lib": ["ES2020"],
+    "lib": ["ES2022"],
     "types": ["node"]
   },
-  "include": ["src/**/*", "tests/**/*.ts", "benchmark/**/*.ts", "vitest.config.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src", "tests", "benchmark", "vitest.config.ts", "tsup.config.ts"],
+  "exclude": ["tests/package"]
 }

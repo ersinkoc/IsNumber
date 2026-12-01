@@ -3,6 +3,7 @@ import { isNumber, isNumberLoose, isNumberStrict } from '../src/index';
 
 // Inlined copies of the comparison libraries' logic, so the benchmark needs no extra dependencies.
 // lodash.isnumber@3.0.3: also returns true for NaN, Infinity and boxed numbers.
+// eslint-disable-next-line @typescript-eslint/unbound-method -- intrinsic captured once and always invoked with .call()
 const objectToString = Object.prototype.toString;
 const lodashIsNumber = (value: unknown): boolean =>
   typeof value === 'number' ||

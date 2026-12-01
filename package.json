@@ -40,12 +40,12 @@
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.cts",
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "tsup",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
@@ -57,18 +57,22 @@
     "prepublishOnly": "npm run check && npm run build && npm run test:package"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.0",
     "@types/node": "^20.0.0",
     "@vitest/coverage-v8": "^4.1.12",
-    "eslint": "^9.39.5",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "publint": "^0.3.25",
     "tinybench": "^2.5.1",
+    "tsup": "^8.5.0",
     "tsx": "^4.0.0",
-    "typescript": "^5.0.0",
+    "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=18"
   },
   "packageManager": "npm@10.0.0",
   "publishConfig": {

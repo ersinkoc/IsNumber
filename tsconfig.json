@@ -1,25 +1,14 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2015",
-    "module": "ESNext",
-    "moduleResolution": "node",
+    // The published code targets ES2015 runtimes: keep the type-check to that library
+    // (plus Number.isFinite & co.) so newer built-ins are not used by accident.
     "lib": ["ES2015", "ES2020.Number"],
     "types": [],
-    "declaration": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "removeComments": false
+    "exactOptionalPropertyTypes": true
   },
-  "include": ["src/**/*"]
+  "include": ["src"]
 }

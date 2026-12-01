@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `engines.node` is now `>=18` (was `>=14`), the oldest Node.js version CI tests. The
+  code itself is unchanged (still ES2015 syntax); npm only warns on older versions unless
+  `engine-strict` is set.
+- The build is now tsup instead of two `tsc` runs. `dist/index.js` (ESM), `dist/index.cjs`
+  (CommonJS) and their declarations keep their names and exports; `dist/index.d.cts` is a
+  real CommonJS declaration file instead of a copy of the ESM one, and the top-level
+  `types` field points to it (matching `main`). The JavaScript files no longer carry the
+  JSDoc comments (the declarations still do).
+
+### Internal
+- Tooling: adopted oxog-standard (ESLint 10 with typescript-eslint
+  recommended-type-checked, TypeScript 5.9 with the shared strict base config, managed CI
+  and Trusted Publishing release workflows, packed-archive checks with publint and Are The
+  Types Wrong).
+
 ## [1.1.0] - 2026-11-30
 
 This release includes the previously unreleased octal/binary fix that was listed under
