@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { buildSync } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 import { isNumber, isNumberLoose, isNumberStrict } from '../src/index';
+import tsupConfig from '../tsup.config';
 
 // Keeps the README's documented results in sync with the implementation.
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
@@ -61,5 +64,34 @@ describe('README', () => {
       expect(isNumber(value), input).toBe(strict === 'true');
       expect(isNumberLoose(value), input).toBe(loose === 'true');
     }
+  });
+
+  it('the stated bundle size matches the minified ESM build', () => {
+    const claim = /about ([\d.]+) kB minified \(about ([\d.]+) kB gzipped\)/.exec(readme);
+    expect(claim).not.toBeNull();
+    // The same esbuild settings tsup uses for dist/index.js, then minified as a consumer would.
+    const { target, keepNames, platform } = tsupConfig as {
+      target: string;
+      keepNames: boolean;
+      platform: 'neutral';
+    };
+    const code = buildSync({
+      entryPoints: [new URL('../src/index.ts', import.meta.url).pathname],
+      bundle: true,
+      format: 'esm',
+      target,
+      keepNames,
+      platform,
+      minify: true,
+      write: false,
+    }).outputFiles[0]?.contents;
+    expect(code).toBeDefined();
+    const sizes = {
+      minified: code?.length ?? 0,
+      gzipped: gzipSync(code ?? '', { level: 9 }).length,
+    };
+    const stated = { minified: Number(claim?.[1]) * 1000, gzipped: Number(claim?.[2]) * 1000 };
+    expect(Math.abs(sizes.minified - stated.minified) / stated.minified).toBeLessThanOrEqual(0.15);
+    expect(Math.abs(sizes.gzipped - stated.gzipped) / stated.gzipped).toBeLessThanOrEqual(0.15);
   });
 });

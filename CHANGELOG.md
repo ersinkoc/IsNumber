@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The README understated the package size: since the 1.2.0 tsup build (which keeps function
+  names) the minified ESM build is about 1 kB (about 0.5 kB gzipped), not "about 0.8 kB
+  (under 0.5 kB gzipped)". The README now states the measured size and a test keeps it in
+  sync. The code is unchanged.
+
 ## [1.2.1] - 2026-12-02
 
 ### Fixed

@@ -174,7 +174,7 @@ isNumber(new Number(Infinity), options); // false
 | `new Number(5)` | false | true | true | false |
 
 All three have no runtime dependencies. `@oxog/isnumber` ships its own TypeScript declarations
-(ESM and CommonJS) and is about 0.8 kB minified (under 0.5 kB gzipped).
+(ESM and CommonJS) and is about 1 kB minified (about 0.5 kB gzipped).
 
 ## Performance
 
