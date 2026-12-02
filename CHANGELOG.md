@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ### Changed
 - `engines.node` is now `>=18` (was `>=14`), the oldest Node.js version CI tests. The
   code itself is unchanged (still ES2015 syntax); npm only warns on older versions unless
@@ -71,7 +73,8 @@ This release includes the previously unreleased octal/binary fix that was listed
 - Zero runtime dependencies
 - Three API variants: `isNumber()`, `isNumberStrict()`, `isNumberLoose()`
 
-[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ersinkoc/IsNumber/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ersinkoc/IsNumber/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/ersinkoc/IsNumber/releases/tag/v1.0.2
 [1.0.1]: https://github.com/ersinkoc/IsNumber/releases/tag/v1.0.1
