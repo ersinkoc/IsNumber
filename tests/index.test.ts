@@ -1,6 +1,11 @@
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import isNumberDefault, { isNumber, isNumberLoose, isNumberStrict, type Options } from '../src/index';
+import isNumberDefault, {
+  isNumber,
+  isNumberLoose,
+  isNumberStrict,
+  type Options,
+} from '../src/index';
 
 /**
  * Expected results per mode, in this order:
@@ -9,13 +14,27 @@ import isNumberDefault, { isNumber, isNumberLoose, isNumberStrict, type Options 
  *   coerce   isNumber(value, { allowCoercion: true })
  *   loose    isNumberLoose(value) and isNumber(value, { allowBoxed: true, allowCoercion: true })
  */
-type Row = [label: string, value: unknown, strict: boolean, boxed: boolean, coerce: boolean, loose: boolean];
+type Row = [
+  label: string,
+  value: unknown,
+  strict: boolean,
+  boxed: boolean,
+  coerce: boolean,
+  loose: boolean,
+];
 
 const T = true;
 const F = false;
 
 const num = (label: string, value: number, ok: boolean): Row => [label, value, ok, ok, ok, ok];
-const str = (value: string, ok: boolean, label = JSON.stringify(value)): Row => [label, value, F, F, ok, ok];
+const str = (value: string, ok: boolean, label = JSON.stringify(value)): Row => [
+  label,
+  value,
+  F,
+  F,
+  ok,
+  ok,
+];
 const box = (label: string, value: unknown, ok: boolean): Row => [label, value, F, ok, F, ok];
 const never = (label: string, value: unknown): Row => [label, value, F, F, F, F];
 
@@ -123,8 +142,16 @@ const table: Row[] = [
   box('Object(5)', Object(5), T),
   box('subclass of Number', new MyNumber(5), T),
   box('Number from another realm (vm)', runInNewContext('new Number(5)'), T),
-  box('new Number(5) with valueOf -> NaN', boxedWithValueOf(5, () => NaN), T),
-  box('new Number(NaN) with valueOf -> 5', boxedWithValueOf(NaN, () => 5), F),
+  box(
+    'new Number(5) with valueOf -> NaN',
+    boxedWithValueOf(5, () => NaN),
+    T
+  ),
+  box(
+    'new Number(NaN) with valueOf -> 5',
+    boxedWithValueOf(NaN, () => 5),
+    F
+  ),
   box('new Number(NaN)', new Number(NaN), F),
   box('new Number(Infinity)', new Number(Infinity), F),
   box('new Number(-Infinity)', new Number(-Infinity), F),
@@ -188,7 +215,27 @@ describe('string coercion semantics', () => {
   const spec = (s: string): boolean => decimal.test(s.trim()) && Number.isFinite(Number(s));
 
   it('matches the documented grammar for generated strings', () => {
-    const alphabet = ['0', '1', '9', '.', 'e', 'E', '+', '-', ' ', '\t', 'x', 'b', 'o', 'n', '_', ',', 'I', ' ', '١'];
+    const alphabet = [
+      '0',
+      '1',
+      '9',
+      '.',
+      'e',
+      'E',
+      '+',
+      '-',
+      ' ',
+      '\t',
+      'x',
+      'b',
+      'o',
+      'n',
+      '_',
+      ',',
+      'I',
+      ' ',
+      '١',
+    ];
     let seed = 0x2f6e2b1;
     const random = (): number => {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;

@@ -41,7 +41,7 @@ function isDecimalString(value: string): boolean {
   if (first === 48 /* 0 */) {
     // Lower-case the next char: 0x / 0o / 0b (either case) mark a non-decimal literal.
     const next = value.charCodeAt(1) | 0x20;
-    return next !== 120 /* x */ && next !== 111 /* o */ && next !== 98 /* b */;
+    return next !== 120 /* x */ && next !== 111 /* o */ && next !== 98; /* b */
   }
   // Starts with 1-9: decimal. Otherwise (sign, dot or leading whitespace) use the regex.
   return (first > 48 && first <= 57) || !NON_DECIMAL_PREFIX.test(value);

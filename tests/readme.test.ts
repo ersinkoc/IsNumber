@@ -6,11 +6,12 @@ import { isNumber, isNumberLoose, isNumberStrict } from '../src/index';
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const evaluate = (source: string, options?: string): unknown =>
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates the README's code examples
-  new Function('isNumber', 'isNumberStrict', 'isNumberLoose', `const options = ${options ?? 'undefined'}; return ${source};`)(
-    isNumber,
-    isNumberStrict,
-    isNumberLoose
-  );
+  new Function(
+    'isNumber',
+    'isNumberStrict',
+    'isNumberLoose',
+    `const options = ${options ?? 'undefined'}; return ${source};`
+  )(isNumber, isNumberStrict, isNumberLoose);
 
 describe('README', () => {
   it('every `call; // true|false` example holds', () => {
@@ -36,7 +37,10 @@ describe('README', () => {
     let count = 0;
     for (const row of rows) {
       const [, accepted = '', rejected = ''] = row.split('|');
-      for (const [cell, expected] of [[accepted, true], [rejected, false]] as const) {
+      for (const [cell, expected] of [
+        [accepted, true],
+        [rejected, false],
+      ] as const) {
         for (const literal of cell.match(/'[^']*'/g) ?? []) {
           const value = evaluate(literal);
           expect(isNumber(value, { allowCoercion: true }), literal).toBe(expected);
@@ -52,7 +56,7 @@ describe('README', () => {
     const rows = readme.slice(start).split('\n\n')[0]?.split('\n').slice(2) ?? [];
     expect(rows.length).toBe(6);
     for (const row of rows) {
-      const [, input = '', strict = '', loose = ''] = row.split('|').map(cell => cell.trim());
+      const [, input = '', strict = '', loose = ''] = row.split('|').map((cell) => cell.trim());
       const value = evaluate(input.replace(/`/g, ''));
       expect(isNumber(value), input).toBe(strict === 'true');
       expect(isNumberLoose(value), input).toBe(loose === 'true');

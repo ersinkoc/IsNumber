@@ -23,7 +23,25 @@ const isNumberNpm = (value: unknown): boolean => {
 const groups: Record<string, unknown[]> = {
   numbers: [42, 0, -3.14, 1e10, NaN, Infinity],
   strings: ['123', '3.14', '1e10', '', 'abc', ' 5 '],
-  mixed: [42, 0, -3.14, '123', '3.14', '1e10', '', 'abc', NaN, Infinity, new Number(5), true, null, undefined, {}, [], [1]],
+  mixed: [
+    42,
+    0,
+    -3.14,
+    '123',
+    '3.14',
+    '1e10',
+    '',
+    'abc',
+    NaN,
+    Infinity,
+    new Number(5),
+    true,
+    null,
+    undefined,
+    {},
+    [],
+    [1],
+  ],
 };
 
 const coercion = { allowCoercion: true };
@@ -39,8 +57,8 @@ async function runBenchmarks(): Promise<void> {
     };
 
     add('@oxog/isnumber isNumberStrict', isNumberStrict);
-    add('@oxog/isnumber isNumber', value => isNumber(value));
-    add('@oxog/isnumber isNumber (coercion)', value => isNumber(value, coercion));
+    add('@oxog/isnumber isNumber', (value) => isNumber(value));
+    add('@oxog/isnumber isNumber (coercion)', (value) => isNumber(value, coercion));
     add('@oxog/isnumber isNumberLoose', isNumberLoose);
     add('lodash.isnumber (inlined)', lodashIsNumber);
     add('is-number (inlined)', isNumberNpm);
@@ -50,13 +68,15 @@ async function runBenchmarks(): Promise<void> {
     console.log(`\n${name} (${values.length} values per operation)`);
     for (const task of bench.tasks) {
       const hz = task.result?.hz ?? 0;
-      console.log(`  ${task.name.padEnd(38)} ${Math.round(hz).toLocaleString('en-US').padStart(14)} ops/s`);
+      console.log(
+        `  ${task.name.padEnd(38)} ${Math.round(hz).toLocaleString('en-US').padStart(14)} ops/s`
+      );
     }
     if (sink < 0) console.log(sink);
   }
 }
 
-runBenchmarks().catch(error => {
+runBenchmarks().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

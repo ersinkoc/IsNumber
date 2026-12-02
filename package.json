@@ -53,8 +53,10 @@
     "lint": "eslint src tests benchmark --max-warnings=0",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "benchmark": "tsx benchmark/index.ts",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage",
-    "prepublishOnly": "npm run check && npm run build && npm run test:package"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
+    "prepublishOnly": "npm run check && npm run build && npm run test:package",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -63,6 +65,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.0.0",
     "globals": "^17.0.0",
+    "prettier": "^3.10.1",
     "publint": "^0.3.25",
     "tinybench": "^2.5.1",
     "tsup": "^8.5.0",
