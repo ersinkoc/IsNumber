@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-02
+
 ### Fixed
 - With `allowBoxed` (and in `isNumberLoose`), objects whose inspection throws — a revoked
   `Proxy` (such as a finalized immer draft), a proxy with a throwing `getPrototypeOf` trap,
@@ -79,7 +81,8 @@ This release includes the previously unreleased octal/binary fix that was listed
 - Zero runtime dependencies
 - Three API variants: `isNumber()`, `isNumberStrict()`, `isNumberLoose()`
 
-[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/ersinkoc/IsNumber/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ersinkoc/IsNumber/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ersinkoc/IsNumber/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/ersinkoc/IsNumber/releases/tag/v1.0.2

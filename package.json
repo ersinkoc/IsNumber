@@ -1,6 +1,6 @@
 {
   "name": "@oxog/isnumber",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A strict, fast, zero-dependency utility for checking JavaScript numbers",
   "keywords": [
     "number",
