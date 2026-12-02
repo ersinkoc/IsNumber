@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-02
+
 ### Fixed
 - The README understated the package size: since the 1.2.0 tsup build (which keeps function
   names) the minified ESM build is about 1 kB (about 0.5 kB gzipped), not "about 0.8 kB
@@ -87,7 +89,8 @@ This release includes the previously unreleased octal/binary fix that was listed
 - Zero runtime dependencies
 - Three API variants: `isNumber()`, `isNumberStrict()`, `isNumberLoose()`
 
-[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/ersinkoc/IsNumber/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/ersinkoc/IsNumber/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/ersinkoc/IsNumber/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ersinkoc/IsNumber/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ersinkoc/IsNumber/compare/v1.0.2...v1.1.0
