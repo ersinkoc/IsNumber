@@ -48,16 +48,18 @@ function isDecimalString(value: string): boolean {
 }
 
 function isFiniteBoxedNumber(value: object): boolean {
-  // Cheap pre-filter so ordinary objects and arrays never reach the throwing brand check below.
-  // `instanceof` covers this realm; the [[Class]] tag covers Number objects from other realms.
-  if (!(value instanceof Number) && objectToString.call(value) !== '[object Number]') {
-    return false;
-  }
-  // Brand check: the intrinsic Number.prototype.valueOf succeeds only on objects that carry a
-  // number internal slot (any realm, subclasses included) and never runs user-defined code.
-  // It throws a TypeError for look-alikes such as Object.create(Number.prototype), which simply
-  // means "not a boxed number".
+  // Any throw below simply means "not a boxed number": a predicate answers, it never throws.
   try {
+    // Cheap pre-filter so ordinary objects and arrays never reach the throwing brand check below.
+    // `instanceof` covers this realm; the [[Class]] tag covers Number objects from other realms.
+    // Both can run user code (proxy traps, a Symbol.toStringTag getter) and throw, e.g. for a
+    // revoked proxy.
+    if (!(value instanceof Number) && objectToString.call(value) !== '[object Number]') {
+      return false;
+    }
+    // Brand check: the intrinsic Number.prototype.valueOf succeeds only on objects that carry a
+    // number internal slot (any realm, subclasses included) and never runs user-defined code.
+    // It throws a TypeError for look-alikes such as Object.create(Number.prototype).
     return Number.isFinite(numberValueOf.call(value));
   } catch {
     return false;

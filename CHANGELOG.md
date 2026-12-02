@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- With `allowBoxed` (and in `isNumberLoose`), objects whose inspection throws — a revoked
+  `Proxy` (such as a finalized immer draft), a proxy with a throwing `getPrototypeOf` trap,
+  or an object with a throwing `Symbol.toStringTag` getter — made the check throw instead of
+  returning `false`.
+
 ## [1.2.0] - 2026-12-02
 
 ### Changed

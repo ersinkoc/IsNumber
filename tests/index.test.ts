@@ -248,6 +248,31 @@ describe('options handling', () => {
     expect(isNumber(boxed, { allowBoxed: true })).toBe(true);
     expect(calls).toBe(0);
   });
+
+  it('returns false instead of throwing for objects whose inspection throws', () => {
+    const { proxy, revoke } = Proxy.revocable(new Number(5), {});
+    revoke();
+    const hostile: unknown[] = [
+      proxy,
+      {
+        get [Symbol.toStringTag](): string {
+          throw new Error('boom');
+        },
+      },
+      new Proxy(
+        {},
+        {
+          getPrototypeOf(): object {
+            throw new Error('trap');
+          },
+        }
+      ),
+    ];
+    for (const value of hostile) {
+      expect(isNumber(value, { allowBoxed: true })).toBe(false);
+      expect(isNumberLoose(value)).toBe(false);
+    }
+  });
 });
 
 describe('exports', () => {
